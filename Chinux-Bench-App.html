@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chinux-Bench — BI & Data Analysis Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#07090f;--surface:#0d1117;--card:#111820;--card2:#151d26;
+  --border:#1e2d3d;--border2:#243344;
+  --mint:#00e5c8;--mint2:#00b8a0;--mint-glow:rgba(0,229,200,0.18);
+  --violet:#8b5cf6;--violet2:#6d3fda;--violet-glow:rgba(139,92,246,0.18);
+  --amber:#f59e0b;--amber-glow:rgba(245,158,11,0.18);
+  --coral:#f43f5e;--coral-glow:rgba(244,63,94,0.15);
+  --sky:#38bdf8;--sky-glow:rgba(56,189,248,0.15);
+  --text:#e2eaf4;--muted:#6b7f96;--dim:#3d5166;
+  --nav-w:260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.hidden{display:none!important;}
+#canvas-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.4;}
+
+/* ─── AUTH PAGE ─── */
+#authPage{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.auth-wrap{display:grid;grid-template-columns:1.1fr 1fr;max-width:1020px;width:100%;border-radius:24px;overflow:hidden;border:1px solid var(--border);box-shadow:0 32px 80px rgba(0,0,0,.5);}
+.auth-left{background:linear-gradient(150deg,#08111e 0%,#0c1a2d 60%,#0a1520 100%);padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.al-orb1{position:absolute;top:-80px;right:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,200,.12),transparent 70%);pointer-events:none;}
+.al-orb2{position:absolute;bottom:-60px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.1),transparent 70%);pointer-events:none;}
+.auth-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.auth-brand-name{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:0;}
+.auth-brand-name .grad-word{background:linear-gradient(90deg,var(--mint),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:gradshift 4s linear infinite;}
+.auth-hero{position:relative;z-index:1;}
+.auth-hero h2{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:33px;line-height:1.12;margin-bottom:16px;letter-spacing:-.02em;}
+.auth-hero .g{background:linear-gradient(90deg,var(--mint),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.auth-hero p{font-size:14px;color:#6a8fb0;line-height:1.75;}
+.auth-feats{display:flex;flex-direction:column;gap:11px;position:relative;z-index:1;}
+.af{display:flex;align-items:center;gap:10px;font-size:13px;color:#6a8fb0;}
+.af-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);flex-shrink:0;box-shadow:0 0 8px var(--mint);}
+.auth-right{background:var(--card);padding:48px 40px;display:flex;flex-direction:column;justify-content:center;gap:0;}
+.auth-right h3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;margin-bottom:5px;}
+.auth-right .sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.tabs{display:flex;background:var(--card2);border-radius:10px;padding:4px;gap:4px;margin-bottom:22px;}
+.tab{flex:1;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;padding:9px;border-radius:7px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--border2);color:var(--text);}
+.form-g{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-family:'IBM Plex Mono',monospace;}
+.fi{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);transition:border-color .2s,box-shadow .2s;width:100%;}
+.fi:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(0,229,200,.1);}
+.fi::placeholder{color:var(--dim);}
+.fsel{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:11px 13px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);cursor:pointer;width:100%;}
+.fsel:focus{outline:none;border-color:var(--mint);}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.gender-row{display:flex;gap:7px;}
+.gopt{flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:9px;padding:9px 6px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .2s;}
+.gopt:hover{border-color:var(--mint2);color:var(--text);}
+.gopt.sel{border-color:var(--mint);background:rgba(0,229,200,.08);color:var(--mint);}
+.or-row{display:flex;align-items:center;gap:10px;margin:14px 0;}
+.or-row span{font-size:12px;color:var(--dim);white-space:nowrap;}
+.or-line{flex:1;height:1px;background:var(--border);}
+.social-row{display:flex;gap:9px;margin-bottom:2px;}
+.soc-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:10px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text);transition:border-color .2s,background .2s;}
+.soc-btn:hover{border-color:var(--mint2);background:rgba(255,255,255,.03);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--mint),var(--sky));color:#05090e;border:none;border-radius:11px;padding:13px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 0 24px rgba(0,229,200,.22);margin-top:6px;position:relative;overflow:hidden;}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);border-radius:11px;}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 40px rgba(0,229,200,.4);}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+.btn-ghost-lnk{background:none;border:none;color:var(--mint);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;text-decoration:underline;padding:0;}
+.forgot-link{font-size:12px;color:var(--muted);cursor:pointer;text-align:right;display:block;margin-top:-6px;margin-bottom:12px;}
+.forgot-link:hover{color:var(--mint);}
+.pw-strength{height:4px;border-radius:99px;background:var(--border);margin-top:5px;overflow:hidden;}
+.pw-bar{height:100%;border-radius:99px;transition:width .3s,background .3s;}
+.pw-lbl{font-size:10.5px;color:var(--muted);margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+.msg{border-radius:9px;padding:10px 13px;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.msg.error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);color:#f87191;}
+.msg.success{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#4ade80;}
+.msg.info{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);color:#7dd3fc;}
+
+/* ─── PROFILE SETUP ─── */
+#profileSetupPage{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.setup-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:40px;max-width:500px;width:100%;}
+
+/* ─── APP SHELL ─── */
+#appPage{display:flex;min-height:100vh;position:relative;z-index:2;}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--nav-w);background:#0a0e15;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.sidebar.collapsed{transform:translateX(calc(-1 * var(--nav-w)));}
+.sb-top{padding:20px 18px 16px;border-bottom:1px solid var(--border);}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:0;}
+.sb-brand-name{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:0;}
+.sb-brand-name .grad-word{background:linear-gradient(90deg,var(--mint),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:gradshift 4s linear infinite;}
+.sb-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.8px;margin-top:2px;}
+.sb-user{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--violet));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#fff;flex-shrink:0;box-shadow:0 0 14px rgba(0,229,200,.2);}
+.sb-uname{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-email{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-nav{flex:1;padding:12px 10px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.sb-section-lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:8px 8px 4px;margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--muted);font-size:13.5px;font-weight:500;transition:all .2s;border:1px solid transparent;position:relative;}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.nav-item.active{background:rgba(0,229,200,.08);color:var(--mint);border-color:rgba(0,229,200,.15);}
+.nav-item.active .nav-icon{color:var(--mint);}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;background:var(--mint);color:#05090e;padding:2px 7px;border-radius:99px;}
+.nav-item.danger{color:var(--coral);}
+.nav-item.danger:hover{background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.15);}
+.sb-bottom{padding:14px 10px;border-top:1px solid var(--border);}
+.sb-version{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);text-align:center;padding:8px;}
+
+/* ─── BURGER + OVERLAY ─── */
+.burger{position:fixed;top:16px;left:16px;z-index:300;width:42px;height:42px;background:rgba(10,14,20,.9);backdrop-filter:blur(12px);border:1px solid var(--border2);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:border-color .2s;}
+.burger:hover{border-color:var(--mint);}
+.burger span{display:block;width:18px;height:2px;background:var(--text);border-radius:99px;transition:all .3s;}
+.burger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+.burger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.burger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.sidebar-overlay.visible{opacity:1;pointer-events:auto;}
+
+/* ─── MAIN CONTENT ─── */
+.main-content{flex:1;margin-left:var(--nav-w);transition:margin-left .3s cubic-bezier(.4,0,.2,1);min-height:100vh;display:flex;flex-direction:column;}
+.main-content.expanded{margin-left:0;}
+.topbar{background:rgba(10,14,20,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px 0 72px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.tb-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--violet));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;}
+
+/* ─── PANELS / VIEWS ─── */
+.view{display:none;}
+.view.active{display:block;}
+.content-wrap{max-width:1100px;margin:0 auto;padding:32px 28px 80px;}
+
+/* ─── STATS ─── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.sc:hover{transform:translateY(-2px);border-color:var(--border2);}
+.sc::before{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:var(--sg,transparent);filter:blur(20px);}
+.sc-val{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:800;line-height:1;}
+.sc-lbl{font-size:12px;color:var(--muted);margin-top:5px;}
+.sc-trend{font-size:11px;margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+
+/* ─── SECTION LABEL ─── */
+.slabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--mint2);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.slabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* ─── PROFILE CARD ─── */
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;overflow:hidden;}
+.profile-card::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,200,.07),transparent 70%);}
+.pav-lg{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;color:#fff;flex-shrink:0;box-shadow:0 0 28px rgba(0,229,200,.2);}
+.profile-info h3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;}
+.profile-info p{font-size:13px;color:var(--muted);margin-top:3px;}
+.pbadges{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.pb{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 10px;border-radius:99px;border:1px solid;}
+.pb.m{color:var(--mint);border-color:rgba(0,229,200,.3);background:rgba(0,229,200,.07);}
+.pb.v{color:var(--violet);border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.07);}
+.pb.a{color:var(--amber);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.07);}
+
+/* ─── RECORDS TABLE ─── */
+.records-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.rp-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.rp-head h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;}
+.srch{font-family:'Inter',sans-serif;font-size:13px;background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:8px 13px;color:var(--text);min-width:200px;}
+.srch:focus{outline:none;border-color:var(--mint);}
+.records-scroll{overflow-x:auto;}
+.rtbl{width:100%;border-collapse:collapse;font-size:13px;}
+.rtbl th{background:rgba(255,255,255,.03);color:var(--muted);text-align:left;padding:11px 16px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.rtbl td{padding:13px 16px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+.rtbl tr:last-child td{border-bottom:none;}
+.rtbl tr:hover td{background:rgba(255,255,255,.02);}
+.fcell{display:flex;align-items:center;gap:10px;}
+.fci{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.fcn{font-weight:600;font-size:13px;}
+.fcs{font-size:11px;color:var(--muted);margin-top:1px;font-family:'IBM Plex Mono',monospace;}
+.sbadge{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;}
+.sbadge.done{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.25);}
+.sbadge.analyzed{background:rgba(139,92,246,.12);color:var(--violet);border:1px solid rgba(139,92,246,.25);}
+.act-row{display:flex;gap:5px;}
+.ab{font-size:11px;font-family:'IBM Plex Mono',monospace;font-weight:600;padding:5px 9px;border-radius:6px;cursor:pointer;border:1px solid;transition:all .15s;background:transparent;}
+.ab.v{color:var(--sky);border-color:rgba(56,189,248,.3);}
+.ab.v:hover{background:rgba(56,189,248,.1);}
+.ab.d{color:var(--mint);border-color:rgba(0,229,200,.3);}
+.ab.d:hover{background:rgba(0,229,200,.1);}
+.ab.x{color:var(--coral);border-color:rgba(244,63,94,.3);}
+.ab.x:hover{background:rgba(244,63,94,.1);}
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:40px;margin-bottom:14px;}
+.empty-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;margin-bottom:8px;}
+.empty-sub{font-size:13px;color:var(--muted);}
+
+/* ─── QUICK GUIDE ─── */
+.guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;}
+.guide-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.guide-card:hover{transform:translateY(-2px);border-color:var(--border2);}
+.guide-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:var(--gg,transparent);filter:blur(20px);}
+.gc-step{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--mint2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.gc-icon{font-size:28px;margin-bottom:12px;display:block;}
+.gc-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;margin-bottom:7px;}
+.gc-desc{font-size:13px;color:var(--muted);line-height:1.65;}
+.guide-tip{background:rgba(0,229,200,.06);border:1px solid rgba(0,229,200,.15);border-radius:12px;padding:18px 20px;margin-bottom:24px;display:flex;gap:14px;align-items:flex-start;}
+.guide-tip-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.guide-tip-text{font-size:13.5px;color:var(--text);line-height:1.7;}
+.guide-tip-text strong{color:var(--mint);}
+
+/* ─── SETTINGS ─── */
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.ss-head{padding:18px 22px;border-bottom:1px solid var(--border);}
+.ss-head h3{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;}
+.ss-head p{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.ss-body{padding:22px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:16px;}
+.setting-row:last-child{border-bottom:none;}
+.sr-info h4{font-size:14px;font-weight:600;}
+.sr-info p{font-size:12px;color:var(--muted);margin-top:2px;}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:99px;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0;}
+.toggle.on{background:var(--mint);}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .25s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.toggle.on::after{transform:translateX(20px);}
+.btn-danger{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);color:var(--coral);border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all .2s;}
+.btn-danger:hover{background:rgba(244,63,94,.2);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:11px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:all .15s;}
+.btn-outline:hover{border-color:var(--mint);color:var(--mint);}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:32px;max-width:520px;width:100%;position:relative;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;margin-bottom:5px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--card2);border:1px solid var(--border);border-radius:7px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--coral);border-color:var(--coral);}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+
+/* ─── BTN START ─── */
+.btn-start{background:linear-gradient(135deg,var(--mint),var(--sky));color:#05090e;border:none;border-radius:11px;padding:13px 24px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:9px;box-shadow:0 0 24px rgba(0,229,200,.25);transition:transform .15s,box-shadow .15s;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,229,200,.4);}
+
+/* ─── SPINNER / TOAST ─── */
+.spinner{width:15px;height:15px;border:2px solid rgba(5,9,14,.3);border-top-color:#05090e;border-radius:50%;display:inline-block;animation:spin .6s linear infinite;vertical-align:middle;margin-right:7px;}
+.spinner.lt{border:2px solid rgba(255,255,255,.15);border-top-color:var(--mint);}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:13px 22px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.4);display:flex;align-items:center;gap:9px;white-space:nowrap;animation:tin .3s ease;}
+.toast.success{border-color:rgba(74,222,128,.4);color:#4ade80;}
+.toast.error{border-color:rgba(244,63,94,.4);color:#f87191;}
+.toast.info{border-color:rgba(56,189,248,.3);color:#7dd3fc;}
+@keyframes gradshift{0%{background-position:0%}100%{background-position:200%}}
+@keyframes tin{from{opacity:0;transform:translateX(-50%) translateY(14px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+footer{text-align:center;padding:22px;font-size:12px;color:var(--dim);}
+footer span{color:var(--mint2);font-family:'IBM Plex Mono',monospace;}
+
+@media(max-width:900px){
+  .auth-wrap{grid-template-columns:1fr;}
+  .auth-left{display:none;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .guide-grid{grid-template-columns:1fr;}
+  .main-content{margin-left:0;}
+  .sidebar{transform:translateX(calc(-1 * var(--nav-w)));}
+  .sidebar.open{transform:translateX(0);}
+  .topbar{padding:0 16px 0 64px;}
+}
+@media(max-width:500px){.stat-grid{grid-template-columns:1fr 1fr;}.form-row2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<canvas id="canvas-bg"></canvas>
+
+<!-- ═══════════════ AUTH PAGE ═══════════════ -->
+<div id="authPage">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="al-orb1"></div><div class="al-orb2"></div>
+      <div class="auth-brand">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoG1" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00e5c8"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <filter id="logoGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M40 5 L70 20 L70 60 L40 75 L10 60 L10 20 Z" fill="rgba(0,229,200,0.1)" stroke="url(#logoG1)" stroke-width="1.5"/>
+          <path d="M40 16 L58 25.5 L58 54.5 L40 64 L22 54.5 L22 25.5 Z" fill="none" stroke="url(#logoG1)" stroke-width="0.7" stroke-dasharray="3 2" opacity="0.4"/>
+          <path d="M50 28 C44 22 28 24 27 40 C26 56 42 58 50 52" stroke="url(#logoG1)" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#logoGlow)"/>
+          <circle cx="50" cy="28" r="3.5" fill="#00e5c8" filter="url(#logoGlow)"/>
+          <circle cx="50" cy="52" r="3.5" fill="#8b5cf6" filter="url(#logoGlow)"/>
+          <line x1="10" y1="20" x2="17" y2="24" stroke="#00e5c8" stroke-width="1.2" opacity="0.4" stroke-linecap="round"/>
+          <line x1="70" y1="60" x2="63" y2="56" stroke="#8b5cf6" stroke-width="1.2" opacity="0.4" stroke-linecap="round"/>
+        </svg>
+        <div class="auth-brand-name"><span class="grad-word">Chinux-Bench</span></div>
+      </div>
+      <div class="auth-hero">
+        <h2>Your <span class="g">Business Intelligence</span> workbench.</h2>
+        <p>Clean data, analyze any file, extract insights — with a permanent history of every job you've ever run, right in your personal dashboard.</p>
+      </div>
+      <div class="auth-feats">
+        <div class="af"><div class="af-dot"></div>Automatic cleaning with full activity log</div>
+        <div class="af"><div class="af-dot"></div>AI analysis of PDFs, images, text, notebooks</div>
+        <div class="af"><div class="af-dot"></div>OCR — reads handwriting and printed text</div>
+        <div class="af"><div class="af-dot"></div>Export as CSV, Excel, PDF, or Word</div>
+        <div class="af"><div class="af-dot"></div>Dashboard with complete work history</div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div>
+        <h3 id="authTitle">Welcome to Chinux-Bench</h3>
+        <p class="sub" id="authSub">Sign in or create a free account to get started</p>
+      </div>
+      <div id="authMsg" class="hidden"></div>
+      <div class="tabs" id="authTabs">
+        <button class="tab active" onclick="switchTab('signin')">Sign In</button>
+        <button class="tab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- SIGN IN -->
+      <div id="signinForm">
+        <div class="social-row">
+          <button class="soc-btn" onclick="oAuth('google')">
+            <svg width="17" height="17" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.96L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button class="soc-btn" onclick="oAuth('github')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </button>
+        </div>
+        <div class="or-row"><div class="or-line"></div><span>or continue with email</span><div class="or-line"></div></div>
+        <div class="form-g"><label class="form-label">Email</label><input class="fi" type="email" id="siEmail" placeholder="you@example.com"/></div>
+        <div class="form-g"><label class="form-label">Password</label><input class="fi" type="password" id="siPw" placeholder="Your password" onkeydown="if(event.key==='Enter')signInEmail()"/></div>
+        <span class="forgot-link" onclick="showForgot()">Forgot your password?</span>
+        <button class="btn-primary" id="signinBtn" onclick="signInEmail()">Sign In</button>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:12px;">No account? <button class="btn-ghost-lnk" onclick="switchTab('signup')">Create one free</button></p>
+      </div>
+
+      <!-- SIGN UP -->
+      <div id="signupForm" class="hidden">
+        <div class="social-row">
+          <button class="soc-btn" onclick="oAuth('google')"><svg width="17" height="17" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.96L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg> Google</button>
+          <button class="soc-btn" onclick="oAuth('github')"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg> GitHub</button>
+        </div>
+        <div class="or-row"><div class="or-line"></div><span>or create with email</span><div class="or-line"></div></div>
+        <div class="form-row2">
+          <div class="form-g"><label class="form-label">First name</label><input class="fi" type="text" id="suFirst" placeholder="e.g. Chinua"/></div>
+          <div class="form-g"><label class="form-label">Last name</label><input class="fi" type="text" id="suLast" placeholder="e.g. Victor"/></div>
+        </div>
+        <div class="form-g">
+          <label class="form-label">Gender</label>
+          <div class="gender-row">
+            <div class="gopt" onclick="selGender('Male',this)">♂ Male</div>
+            <div class="gopt" onclick="selGender('Female',this)">♀ Female</div>
+            <div class="gopt" onclick="selGender('Non-binary',this)">⚧ NB</div>
+            <div class="gopt" onclick="selGender('Prefer not to say',this)">— Skip</div>
+          </div>
+        </div>
+        <div class="form-g"><label class="form-label">Email</label><input class="fi" type="email" id="suEmail" placeholder="you@example.com"/></div>
+        <div class="form-g">
+          <label class="form-label">Password</label>
+          <input class="fi" type="password" id="suPw" placeholder="Min 8 characters" oninput="pwStrength(this.value)"/>
+          <div class="pw-strength"><div class="pw-bar" id="pwBar" style="width:0%"></div></div>
+          <div class="pw-lbl" id="pwLbl">Enter a password</div>
+        </div>
+        <div class="form-g"><label class="form-label">Confirm password</label><input class="fi" type="password" id="suConf" placeholder="Repeat password"/></div>
+        <button class="btn-primary" id="signupBtn" onclick="signUpEmail()">Create Account</button>
+        <p style="text-align:center;font-size:12px;color:var(--dim);margin-top:10px;">Already have an account? <button class="btn-ghost-lnk" onclick="switchTab('signin')">Sign in</button></p>
+      </div>
+
+      <!-- FORGOT -->
+      <div id="forgotForm" class="hidden">
+        <div class="msg info"><span>📧</span>Enter your email — we'll send a reset link that expires in 1 hour.</div>
+        <div class="form-g"><label class="form-label">Email address</label><input class="fi" type="email" id="fpEmail" placeholder="The email on your account" onkeydown="if(event.key==='Enter')sendReset()"/></div>
+        <button class="btn-primary" id="resetBtn" onclick="sendReset()">Send Reset Link</button>
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:12px;"><button class="btn-ghost-lnk" onclick="showForgot(false)">← Back to sign in</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PROFILE SETUP ═══════════════ -->
+<div id="profileSetupPage" class="hidden">
+  <div class="setup-box">
+    <div style="text-align:center;margin-bottom:26px;">
+      <div style="font-size:38px;margin-bottom:12px;">👋</div>
+      <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:23px;margin-bottom:5px;">Almost there!</h2>
+      <p style="font-size:13px;color:var(--muted);">Complete your profile to personalise your experience</p>
+    </div>
+    <div id="psMsg" class="hidden"></div>
+    <div class="form-row2">
+      <div class="form-g"><label class="form-label">First name</label><input class="fi" type="text" id="psFirst" placeholder="First name"/></div>
+      <div class="form-g"><label class="form-label">Last name</label><input class="fi" type="text" id="psLast" placeholder="Last name"/></div>
+    </div>
+    <div class="form-g">
+      <label class="form-label">Gender</label>
+      <div class="gender-row">
+        <div class="gopt" onclick="selGender('Male',this,'ps')">♂ Male</div>
+        <div class="gopt" onclick="selGender('Female',this,'ps')">♀ Female</div>
+        <div class="gopt" onclick="selGender('Non-binary',this,'ps')">⚧ NB</div>
+        <div class="gopt" onclick="selGender('Prefer not to say',this,'ps')">— Skip</div>
+      </div>
+    </div>
+    <div class="form-g">
+      <label class="form-label">Main use case</label>
+      <select class="fsel" id="psUse"><option value="">Select one...</option><option>Academic / Student project</option><option>Business Intelligence & Reporting</option><option>Data Science & Analysis</option><option>Research</option><option>Personal use</option><option>Other</option></select>
+    </div>
+    <button class="btn-primary" id="saveProfileBtn" onclick="saveProfile()">Save & open dashboard</button>
+  </div>
+</div>
+
+<!-- ═══════════════ APP PAGE ═══════════════ -->
+<div id="appPage" class="hidden">
+
+  <!-- BURGER -->
+  <button class="burger" id="burger" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <svg width="26" height="26" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 5 L70 20 L70 60 L40 75 L10 60 L10 20 Z" fill="rgba(0,229,200,0.1)" stroke="url(#logoG1)" stroke-width="1.5"/>
+          <path d="M50 28 C44 22 28 24 27 40 C26 56 42 58 50 52" stroke="url(#logoG1)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="28" r="3.5" fill="#00e5c8"/>
+          <circle cx="50" cy="52" r="3.5" fill="#8b5cf6"/>
+        </svg>
+        <div>
+          <div class="sb-brand-name"><span class="grad-word">Chinux-Bench</span></div>
+          <div class="sb-tag">BI & Data Analysis Tool</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-user">
+      <div class="sb-avatar" id="sbAvatar">C</div>
+      <div style="overflow:hidden;">
+        <div class="sb-uname" id="sbName">Loading...</div>
+        <div class="sb-email" id="sbEmail">—</div>
+      </div>
+    </div>
+
+    <div class="sb-nav">
+      <div class="sb-section-lbl">Main</div>
+      <div class="nav-item active" onclick="goView('dashboard',this)">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="goView('history',this)">
+        <span class="nav-icon">🕐</span> Work History
+        <span class="nav-badge" id="navBadge">0</span>
+      </div>
+      <div class="nav-item" onclick="openTool()">
+        <span class="nav-icon">🤏👏</span> Start New Job
+      </div>
+
+      <div class="sb-section-lbl">Account</div>
+      <div class="nav-item" onclick="goView('profile',this)">
+        <span class="nav-icon">👤</span> My Profile
+      </div>
+      <div class="nav-item" onclick="goView('settings',this)">
+        <span class="nav-icon">⚙️</span> Settings
+      </div>
+
+      <div class="sb-section-lbl">Help</div>
+      <div class="nav-item" onclick="goView('guide',this)">
+        <span class="nav-icon">📖</span> Quick Guide
+      </div>
+      <div class="nav-item" onclick="goView('tutorial',this)">
+        <span class="nav-icon">🎬</span> Tutorial
+      </div>
+      <div class="nav-item" onclick="goView('about',this)">
+        <span class="nav-icon">✨</span> About Chinux-Bench
+      </div>
+
+      <div class="sb-section-lbl">Session</div>
+      <div class="nav-item" onclick="signOut()">
+        <span class="nav-icon">🚪</span> Sign Out
+      </div>
+      <div class="nav-item danger" onclick="confirmDelete()">
+        <span class="nav-icon">🗑️</span> Delete Account
+      </div>
+    </div>
+
+    <div class="sb-bottom">
+      <div class="sb-version">Chinux-Bench v2.0 · © 2025</div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="mainContent">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="26" height="26" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 5 L70 20 L70 60 L40 75 L10 60 L10 20 Z" fill="rgba(0,229,200,0.1)" stroke="url(#logoG1)" stroke-width="1.5"/>
+          <path d="M50 28 C44 22 28 24 27 40 C26 56 42 58 50 52" stroke="url(#logoG1)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="28" r="3.5" fill="#00e5c8"/><circle cx="50" cy="52" r="3.5" fill="#8b5cf6"/>
+        </svg>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;gap:0;line-height:1;">
+            <span style="background:linear-gradient(90deg,var(--mint),var(--sky),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:gradshift 4s linear infinite;">Chinux-Bench</span>
+          </div>
+          <div class="topbar-title" id="topbarTitle" style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.5px;margin-top:1px;">Dashboard</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-start" onclick="openTool()"><span>🤏👏</span>Start new job</button>
+        <div class="tb-avatar" id="tbAvatar" onclick="goView('profile',null)">C</div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="content-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px;">
+          <div>
+            <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;" id="dashGreet">Good day 👋</h1>
+            <p style="font-size:14px;color:var(--muted);margin-top:4px;">Here's everything happening in your workspace</p>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="pav-lg" id="pavLg" style="background:linear-gradient(135deg,var(--mint),var(--violet))">C</div>
+          <div class="profile-info">
+            <h3 id="dashName">Loading...</h3>
+            <p id="dashEmail">—</p>
+            <div class="pbadges">
+              <span class="pb m" id="dashGender">—</span>
+              <span class="pb v" id="dashUse">—</span>
+              <span class="pb a" id="dashJoined">—</span>
+            </div>
+          </div>
+          <div style="margin-left:auto;"><button class="btn-outline" style="font-size:12.5px;padding:10px 18px;" onclick="goView('profile',null)">Edit profile</button></div>
+        </div>
+
+        <div class="slabel">Activity overview</div>
+        <div class="stat-grid">
+          <div class="sc" style="--sg:var(--mint-glow)"><div class="sc-val" style="color:var(--mint)" id="stJobs">0</div><div class="sc-lbl">Total Jobs</div><div class="sc-trend" style="color:var(--mint)">All time</div></div>
+          <div class="sc" style="--sg:var(--sky-glow)"><div class="sc-val" style="color:var(--sky)" id="stClean">0</div><div class="sc-lbl">Files Cleaned</div><div class="sc-trend" style="color:var(--sky)">All time</div></div>
+          <div class="sc" style="--sg:var(--violet-glow)"><div class="sc-val" style="color:var(--violet)" id="stAnal">0</div><div class="sc-lbl">Files Analyzed</div><div class="sc-trend" style="color:var(--violet)">All time</div></div>
+          <div class="sc" style="--sg:var(--amber-glow)"><div class="sc-val" style="color:var(--amber)" id="stRows">0</div><div class="sc-lbl">Rows Cleaned</div><div class="sc-trend" style="color:var(--amber)">Total</div></div>
+        </div>
+
+        <div class="slabel">Recent work</div>
+        <div class="records-panel">
+          <div class="rp-head"><h2>Last 5 jobs</h2><button class="btn-outline" style="font-size:12px;padding:8px 16px;" onclick="goView('history',null)">View all →</button></div>
+          <div class="records-scroll"><table class="rtbl"><thead><tr><th>File</th><th>Type</th><th>Status</th><th>Rows</th><th>Date</th><th>Actions</th></tr></thead><tbody id="recentBody"><tr><td colspan="6"><div class="empty-state"><span class="spinner lt"></span></div></td></tr></tbody></table></div>
+        </div>
+      </div>
+      <footer>Chinux-Bench · <span>Business Intelligence & Data Analysis Tool</span> · Built by Chinualumogu Ezeliora Victor</footer>
+    </div>
+
+    <!-- ── HISTORY VIEW ── -->
+    <div class="view" id="view-history">
+      <div class="content-wrap">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px;">Work History</h1>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">Every cleaning and analysis job you've ever run</p>
+        <div class="records-panel">
+          <div class="rp-head"><h2>All jobs</h2><input class="srch" id="histSearch" placeholder="Search files..." oninput="filterHistory(this.value)"/></div>
+          <div class="records-scroll"><table class="rtbl"><thead><tr><th>File</th><th>Type</th><th>Status</th><th>Rows</th><th>Dups removed</th><th>Missing fixed</th><th>Date</th><th>Actions</th></tr></thead><tbody id="histBody"><tr><td colspan="8"><div class="empty-state"><span class="spinner lt"></span></div></td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE VIEW ── -->
+    <div class="view" id="view-profile">
+      <div class="content-wrap">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;margin-bottom:28px;">My Profile</h1>
+        <div class="settings-section">
+          <div class="ss-head"><h3>Personal information</h3><p>Update your name, gender, and use case</p></div>
+          <div class="ss-body">
+            <div id="profileEditMsg" class="hidden"></div>
+            <div class="form-row2">
+              <div class="form-g"><label class="form-label">First name</label><input class="fi" type="text" id="peFirst"/></div>
+              <div class="form-g"><label class="form-label">Last name</label><input class="fi" type="text" id="peLast"/></div>
+            </div>
+            <div class="form-g">
+              <label class="form-label">Gender</label>
+              <div class="gender-row" id="peGenderRow">
+                <div class="gopt" onclick="selGender('Male',this,'pe')">♂ Male</div>
+                <div class="gopt" onclick="selGender('Female',this,'pe')">♀ Female</div>
+                <div class="gopt" onclick="selGender('Non-binary',this,'pe')">⚧ NB</div>
+                <div class="gopt" onclick="selGender('Prefer not to say',this,'pe')">— Skip</div>
+              </div>
+            </div>
+            <div class="form-g">
+              <label class="form-label">Main use case</label>
+              <select class="fsel" id="peUse"><option value="">Select...</option><option>Academic / Student project</option><option>Business Intelligence & Reporting</option><option>Data Science & Analysis</option><option>Research</option><option>Personal use</option><option>Other</option></select>
+            </div>
+            <button class="btn-primary" style="width:auto;padding:12px 28px;" id="saveProfileEditBtn" onclick="saveProfileEdit()">Save changes</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="ss-head"><h3>Change password</h3><p>We'll send a reset link to your email</p></div>
+          <div class="ss-body">
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Click below to receive a secure password reset link in your email inbox.</p>
+            <button class="btn-outline" style="width:auto;padding:11px 22px;" onclick="sendResetFromProfile()">Send password reset email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS VIEW ── -->
+    <div class="view" id="view-settings">
+      <div class="content-wrap">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;margin-bottom:28px;">Settings</h1>
+        <div class="settings-section">
+          <div class="ss-head"><h3>Preferences</h3><p>Manage how Chinux-Bench behaves for you</p></div>
+          <div class="ss-body">
+            <div class="setting-row"><div class="sr-info"><h4>Email notifications</h4><p>Receive a summary email when a job completes</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="setting-row"><div class="sr-info"><h4>Auto-save annotations</h4><p>Remember your last-used title, author, and notes</p></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="setting-row"><div class="sr-info"><h4>Show particle background</h4><p>The animated particle effect on all pages</p></div><div class="toggle on" id="particleToggle" onclick="toggleParticles(this)"></div></div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="ss-head"><h3>Data & privacy</h3><p>Control your account data</p></div>
+          <div class="ss-body">
+            <div class="setting-row"><div class="sr-info"><h4>Delete all job history</h4><p>Permanently delete all your past work records</p></div><button class="btn-danger" onclick="confirmClearHistory()">Clear history</button></div>
+            <div class="setting-row"><div class="sr-info"><h4>Delete account</h4><p>Permanently delete your account and all data. This cannot be undone.</p></div><button class="btn-danger" onclick="confirmDelete()">Delete account</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GUIDE VIEW ── -->
+    <div class="view" id="view-guide">
+      <div class="content-wrap">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px;">Quick Guide</h1>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">Everything you need to know to get started with Chinux-Bench</p>
+        <div class="guide-tip">
+          <span class="guide-tip-icon">💡</span>
+          <div class="guide-tip-text"><strong>Pro tip:</strong> Click "Start new job" from anywhere in the dashboard to open the Chinux-Bench tool in a new tab. When you finish a job, your results are saved automatically to your history here.</div>
+        </div>
+        <div class="slabel">How it works</div>
+        <div class="guide-grid">
+          <div class="guide-card" style="--gg:var(--mint-glow)"><div class="gc-step">Step 01</div><span class="gc-icon">⇪</span><div class="gc-title">Upload your file</div><div class="gc-desc">Drop in a CSV, Excel, ZIP (from Kaggle), Jupyter Notebook (.ipynb), PDF, image, or any text file. Chinux-Bench detects the format automatically.</div></div>
+          <div class="guide-card" style="--gg:var(--violet-glow)"><div class="gc-step">Step 02</div><span class="gc-icon">🏷️</span><div class="gc-title">Add your annotations</div><div class="gc-desc">Give your file a title, author name, description, and notes. These get embedded into every export — CSV, Excel, PDF, and Word.</div></div>
+          <div class="guide-card" style="--gg:var(--sky-glow)"><div class="gc-step">Step 03</div><span class="gc-icon">🤏👏</span><div class="gc-title">Clock It — run cleaning</div><div class="gc-desc">Select your cleaning options: remove duplicates, handle missing values, trim whitespace, detect outliers. Hit Clock It and watch the live log fill up.</div></div>
+          <div class="guide-card" style="--gg:var(--amber-glow)"><div class="gc-step">Step 04</div><span class="gc-icon">📈</span><div class="gc-title">Analyze any file</div><div class="gc-desc">For PDFs, images, or text — describe what you want (summary, table, insights, chart) and Chinux-Bench's AI engine delivers it instantly.</div></div>
+          <div class="guide-card" style="--gg:var(--coral-glow)"><div class="gc-step">Step 05</div><span class="gc-icon">✍️</span><div class="gc-title">OCR & image conversion</div><div class="gc-desc">Upload a photo of handwritten or printed text. Chinux-Bench reads every word and lets you export it as a Word document or PDF.</div></div>
+          <div class="guide-card" style="--gg:var(--mint-glow)"><div class="gc-step">Step 06</div><span class="gc-icon">⬇️</span><div class="gc-title">Download everything</div><div class="gc-desc">Export your cleaned data as CSV or Excel, your analysis as PDF, Word, or Markdown, and the full report as a formatted multi-page PDF.</div></div>
+        </div>
+        <div class="slabel">Supported file types</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;">
+          ${[['📊','CSV, XLSX, XLS','Data cleaning','var(--mint)'],['📦','ZIP archives','Kaggle datasets','var(--amber)'],['📓','IPYNB','Jupyter Notebooks','var(--sky)'],['📄','PDF','AI analysis','var(--violet)'],['🖼️','PNG, JPG, WEBP, GIF','OCR & image tools','var(--coral)'],['📝','TXT, JSON, MD, JS, PY...','Text analysis','var(--mint)']].map(([i,t,d,c])=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;min-width:200px;"><span style="font-size:22px">${i}</span><div><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:${c};font-weight:600">${t}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">${d}</div></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TUTORIAL VIEW ── -->
+    <div class="view" id="view-tutorial">
+      <div class="content-wrap">
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;margin-bottom:6px;">Tutorial</h1>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">Step-by-step walkthroughs for every feature</p>
+        ${[
+          ['🧹','Clean a Kaggle Dataset','Beginner',['Download your dataset from Kaggle (get the CSV or ZIP, not the notebook)','Click "Start new job" to open Chinux-Bench in a new tab','Drop the file into the upload area','Fill in the Metadata & Annotations panel with a title and your name','Choose your cleaning options — duplicates, missing values, whitespace','Hit 🤏👏 Clock It and watch the log','When complete, download as CSV, Excel, or the full PDF report'],'var(--mint)'],
+          ['📄','Analyze a PDF Document','Beginner',['Open Chinux-Bench and drop in your PDF','The file previewer confirms it loaded','Type your request in the prompt box — e.g. "Summarize this and extract all dates and figures"','Or click a suggestion chip like "Insights" or "Extract table"','Click Analyze file','Read the formatted result and download as PDF or Word'],'var(--violet)'],
+          ['✍️','Extract Text from a Handwritten Image','Intermediate',['Take a clear photo of your handwritten notes','Drop the image into Chinux-Bench','The image preview and "Image Tools" panel appear','Click "Read text / handwriting"','Chinux-Bench reads every word and shows the result','Click "Extract → Word (.docx)" to get a proper Word document with your annotations'],'var(--sky)'],
+          ['📓','Analyze a Jupyter Notebook','Intermediate',['Download the .ipynb file from Kaggle (the notebook file itself)','Drop it into Chinux-Bench','Chinux-Bench parses all code cells, markdown, and outputs','It tells you which CSV the notebook references — download that separately for cleaning','Ask the AI to summarize what the notebook does and what results it found','Export the summary as a PDF report'],'var(--amber)'],
+        ].map(([icon,title,level,steps,color])=>`
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:18px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,${color}22,transparent 70%);"></div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+            <span style="font-size:28px">${icon}</span>
+            <div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;">${title}</div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid ${color}44;color:${color};background:${color}11;">${level}</span>
+            </div>
+          </div>
+          <ol style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
+            ${steps.map(s=>`<li style="font-size:13.5px;color:var(--muted);line-height:1.6;"><span style="color:var(--text)">${s}</span></li>`).join('')}
+          </ol>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- ── ABOUT VIEW ── -->
+    <div class="view" id="view-about">
+      <div class="content-wrap">
+        <div style="text-align:center;padding:40px 0 32px;">
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" style="margin-bottom:20px;">
+            <defs><linearGradient id="gA" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00e5c8"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient><filter id="gA2"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <path d="M40 5 L70 20 L70 60 L40 75 L10 60 L10 20 Z" fill="rgba(0,229,200,0.12)" stroke="url(#gA)" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="16" fill="none" stroke="url(#gA)" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.5"/>
+            <path d="M50 28 C44 22 28 24 27 40 C26 56 42 58 50 52" stroke="url(#gA)" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#gA2)"/>
+            <circle cx="50" cy="28" r="3.5" fill="#00e5c8"/><circle cx="50" cy="52" r="3.5" fill="#8b5cf6"/>
+          </svg>
+          <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:32px;letter-spacing:-.02em;margin-bottom:10px;">About Chinux-Bench</h1>
+          <p style="font-size:15px;color:var(--muted);max-width:560px;margin:0 auto;line-height:1.7;">A professional-grade Business Intelligence and Data Analysis tool, built to make data cleaning, AI analysis, and insight generation accessible to everyone.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:32px;">
+          ${[['🧠','AI-Powered','Every file analysis is driven by a state-of-the-art AI engine capable of reading, understanding, and extracting from any file type.'],['🔒','Private by Design','Spreadsheet cleaning happens entirely offline in your browser. Nothing is stored on servers without your permission.'],['⚡','Built for Speed','Engineered for instant results — no waiting, no loading screens, no complex setup required.']].map(([i,t,d])=>`<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;"><div style="font-size:28px;margin-bottom:12px;">${i}</div><div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;margin-bottom:8px;">${t}</div><div style="font-size:12.5px;color:var(--muted);line-height:1.6;">${d}</div></div>`).join('')}
+        </div>
+        <div style="background:linear-gradient(135deg,rgba(0,229,200,0.06),rgba(139,92,246,0.06));border:1px solid rgba(0,229,200,0.2);border-radius:16px;padding:28px;text-align:center;">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;">Built by</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:22px;color:var(--mint);">Chinualumogu Ezeliora Victor</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px;">Business Intelligence & Data Analysis Tool · Version 2.0</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /appPage -->
+
+<!-- ── MODALS ── -->
+<div id="recordModal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:640px;">
+    <button class="modal-close" onclick="closeM('recordModal')">✕</button>
+    <div class="modal-title" id="rmTitle">Job Details</div>
+    <div class="modal-sub" id="rmSub">—</div>
+    <div id="rmBody" style="font-size:13px;line-height:1.8;"></div>
+    <div class="modal-actions"><button class="btn-outline" onclick="closeM('recordModal')">Close</button></div>
+  </div>
+</div>
+<div id="deleteModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeM('deleteModal')">✕</button>
+    <div class="modal-title" style="color:var(--coral);">⚠️ Delete account</div>
+    <div class="modal-sub">This is permanent and cannot be undone. All your data, history, and profile will be deleted.</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">Type <strong style="color:var(--coral);">DELETE</strong> to confirm:</p>
+    <input class="fi" type="text" id="deleteConfirmInput" placeholder="Type DELETE here"/>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeM('deleteModal')">Cancel</button>
+      <button style="flex:1;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);color:var(--coral);border-radius:10px;padding:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;cursor:pointer;" onclick="deleteAccount()">Delete my account</button>
+    </div>
+  </div>
+</div>
+<div id="clearModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeM('clearModal')">✕</button>
+    <div class="modal-title">Clear all history?</div>
+    <div class="modal-sub">This will permanently delete all your job records. Your account will remain active.</div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeM('clearModal')">Cancel</button>
+      <button style="flex:1;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.3);color:var(--coral);border-radius:10px;padding:12px;font-family:'Space Grotesk',sans-serif;font-weight:700;cursor:pointer;" onclick="clearHistory()">Yes, clear all</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   SUPABASE CONFIG — REPLACE THESE TWO VALUES
+   ══════════════════════════════════════════ */
+const SUPABASE_URL = 'https://xlqrcvbnoasjhaswfhhx.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhscXJjdmJub2Fzamhhc3dmaGh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5Mzg3MTIsImV4cCI6MjA5ODUxNDcxMn0.-BFoHHN5dJywrQYTu79FDHcjLmzai5htRbhhG-y2SVk';
+/* ════════════════════════════════════════ */
+
+const {createClient} = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ── PARTICLES ── */
+(function(){
+  const cv=document.getElementById('canvas-bg'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  function r(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  r();addEventListener('resize',r);
+  const C=['#00e5c8','#38bdf8','#8b5cf6','#f59e0b'];
+  for(let i=0;i<55;i++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.3+.4,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,c:C[i%C.length],a:Math.random()*.6+.2});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill();
+      pts.forEach((q,j)=>{if(j<=i)return;const dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=p.c;ctx.globalAlpha=(1-d/100)*.08;ctx.lineWidth=.5;ctx.stroke();}});
+      ctx.globalAlpha=1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+function toggleParticles(el){el.classList.toggle('on');document.getElementById('canvas-bg').style.display=el.classList.contains('on')?'block':'none';}
+
+/* ── STATE ── */
+let user=null,profile=null,genderSel={su:'',ps:'',pe:''};
+let allJobs=[];
+
+/* ── INIT ── */
+(async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){user=session.user;const ok=await loadProfile();showPage(ok?'app':'setup');}
+  else showPage('auth');
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==='SIGNED_IN'&&session){
+      user=session.user;
+      const ok=await loadProfile();
+      showPage(ok?'app':'setup');
+      if(ok)loadDash();
+    }
+    if(event==='SIGNED_OUT'){user=null;profile=null;showPage('auth');}
+  });
+})();
+
+/* ── PAGE ROUTER ── */
+function showPage(p){
+  document.getElementById('authPage').classList.toggle('hidden',p!=='auth');
+  document.getElementById('profileSetupPage').classList.toggle('hidden',p!=='setup');
+  document.getElementById('appPage').classList.toggle('hidden',p!=='app');
+}
+
+/* ── SIDEBAR ── */
+let sidebarOpen = true;
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  const sb2=document.getElementById('sidebar'),b=document.getElementById('burger'),ov=document.getElementById('overlay'),mc=document.getElementById('mainContent');
+  if(window.innerWidth<=900){
+    sb2.classList.toggle('open',sidebarOpen);ov.classList.toggle('visible',sidebarOpen);
+    b.classList.toggle('open',sidebarOpen);
+  } else {
+    sb2.classList.toggle('collapsed',!sidebarOpen);
+    mc.classList.toggle('expanded',!sidebarOpen);
+    b.classList.toggle('open',false);
+  }
+}
+function closeSidebar(){
+  const sb2=document.getElementById('sidebar'),b=document.getElementById('burger'),ov=document.getElementById('overlay');
+  sidebarOpen=false;sb2.classList.remove('open');ov.classList.remove('visible');b.classList.remove('open');
+}
+
+/* ── VIEW ROUTER ── */
+const viewTitles={dashboard:'Dashboard',history:'Work History',profile:'My Profile',settings:'Settings',guide:'Quick Guide',tutorial:'Tutorial',about:'About'};
+function goView(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('topbarTitle').textContent=viewTitles[id]||id;
+  if(window.innerWidth<=900)closeSidebar();
+  if(id==='history')renderHistory(allJobs);
+  if(id==='profile')fillProfileEdit();
+}
+
+/* ── AUTH TABS ── */
+function switchTab(t){
+  const isIn=t==='signin';
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',isIn?i===0:i===1));
+  document.getElementById('signinForm').classList.toggle('hidden',!isIn);
+  document.getElementById('signupForm').classList.toggle('hidden',isIn);
+  document.getElementById('forgotForm').classList.add('hidden');
+  document.getElementById('authTabs').classList.remove('hidden');
+  document.getElementById('authTitle').textContent=isIn?'Welcome back — sign in below':'Create your account';
+  document.getElementById('authSub').textContent=isIn?'Enter your email and password to continue':'Free forever · No credit card needed';
+  showMsg('authMsg','','');
+}
+function showForgot(show=true){
+  document.getElementById('forgotForm').classList.toggle('hidden',!show);
+  document.getElementById('signinForm').classList.toggle('hidden',show);
+  document.getElementById('authTabs').classList.toggle('hidden',show);
+  if(show){document.getElementById('authTitle').textContent='Reset your password';document.getElementById('authSub').textContent="Enter your email — we'll send a secure reset link";}
+  else switchTab('signin');
+}
+
+/* ── GENDER ── */
+function selGender(val,el,key='su'){
+  genderSel[key]=val;
+  const row=el.closest('.gender-row');
+  row.querySelectorAll('.gopt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ── PASSWORD STRENGTH ── */
+function pwStrength(pw){
+  let s=0;if(pw.length>=8)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
+  const C=['#f43f5e','#f59e0b','#38bdf8','#4ade80'],L=['Too weak','Fair','Strong','Very strong'],W=['20%','50%','75%','100%'];
+  const bar=document.getElementById('pwBar'),lbl=document.getElementById('pwLbl');
+  bar.style.width=pw?W[s-1]||'15%':'0%';bar.style.background=pw?C[s-1]||C[0]:'';
+  lbl.textContent=pw?L[s-1]||'Too weak':'Enter a password';lbl.style.color=pw?C[s-1]||C[0]:'var(--muted)';
+}
+
+/* ── MSG / TOAST ── */
+function showMsg(id,type,text){const el=document.getElementById(id);if(!text){el.classList.add('hidden');return;}el.className=`msg ${type}`;el.innerHTML=text;el.classList.remove('hidden');}
+function toast(msg,type='success'){const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span>${msg}`;document.body.appendChild(el);setTimeout(()=>el.remove(),3500);}
+function setBtn(id,loading,text){const b=document.getElementById(id);b.disabled=loading;if(loading){b.dataset.t=b.textContent;b.innerHTML=`<span class="spinner"></span>${text||'Please wait...'}`;}else if(b.dataset.t){b.textContent=b.dataset.t;delete b.dataset.t;}}
+
+/* ── OAUTH ── */
+async function oAuth(provider){
+  const{error}=await sb.auth.signInWithOAuth({provider,options:{redirectTo:window.location.href}});
+  if(error)showMsg('authMsg','error','❌ '+error.message);
+}
+
+/* ── SIGN IN ── */
+async function signInEmail(){
+  const email=document.getElementById('siEmail').value.trim(),pw=document.getElementById('siPw').value;
+  if(!email||!pw){showMsg('authMsg','error','❌ Please fill in all fields.');return;}
+  setBtn('signinBtn',true,'Signing in...');
+  const{error}=await sb.auth.signInWithPassword({email,password:pw});
+  setBtn('signinBtn',false);
+  if(error)showMsg('authMsg','error','❌ '+error.message);
+}
+
+/* ── SIGN UP ── */
+async function signUpEmail(){
+  const first=document.getElementById('suFirst').value.trim(),last=document.getElementById('suLast').value.trim(),email=document.getElementById('suEmail').value.trim(),pw=document.getElementById('suPw').value,conf=document.getElementById('suConf').value;
+  if(!first||!last||!email||!pw){showMsg('authMsg','error','❌ Please fill in all required fields.');return;}
+  if(pw!==conf){showMsg('authMsg','error','❌ Passwords do not match.');return;}
+  if(pw.length<8){showMsg('authMsg','error','❌ Password must be at least 8 characters.');return;}
+  setBtn('signupBtn',true,'Creating account...');
+  const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{full_name:`${first} ${last}`,first_name:first,last_name:last,gender:genderSel.su}}});
+  setBtn('signupBtn',false);
+  if(error){showMsg('authMsg','error','❌ '+error.message);return;}
+  if(data.user){
+    await sb.from('profiles').upsert({id:data.user.id,email,first_name:first,last_name:last,full_name:`${first} ${last}`,gender:genderSel.su||'Prefer not to say',created_at:new Date().toISOString()});
+  }
+  showMsg('authMsg','success','✅ Account created! Check your email to confirm your address, then sign in.');
+}
+
+/* ── FORGOT PASSWORD ── */
+async function sendReset(){
+  const email=document.getElementById('fpEmail').value.trim();
+  if(!email){showMsg('authMsg','error','❌ Please enter your email.');return;}
+  setBtn('resetBtn',true,'Sending...');
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href+'?reset=true'});
+  setBtn('resetBtn',false);
+  if(error){showMsg('authMsg','error','❌ '+error.message);return;}
+  showMsg('authMsg','success','📧 Reset link sent to '+email+' — check your inbox. It expires in 1 hour.');
+  showForgot(false);
+}
+async function sendResetFromProfile(){
+  if(!user?.email)return;
+  const{error}=await sb.auth.resetPasswordForEmail(user.email,{redirectTo:window.location.href+'?reset=true'});
+  if(error){toast(error.message,'error');return;}
+  toast('Password reset email sent to '+user.email,'info');
+}
+
+/* ── SIGN OUT ── */
+async function signOut(){await sb.auth.signOut();toast('Signed out');}
+
+/* ── LOAD PROFILE ── */
+async function loadProfile(){
+  if(!user)return false;
+  const{data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  if(!data)return false;
+  profile=data;
+  return true;
+}
+
+/* ── PROFILE SETUP ── */
+async function saveProfile(){
+  const first=document.getElementById('psFirst').value.trim(),last=document.getElementById('psLast').value.trim(),useCase=document.getElementById('psUse').value;
+  if(!first||!last){showMsg('psMsg','error','❌ Please enter your name.');return;}
+  setBtn('saveProfileBtn',true,'Saving...');
+  const{error}=await sb.from('profiles').upsert({id:user.id,email:user.email,first_name:first,last_name:last,full_name:`${first} ${last}`,gender:genderSel.ps||'Prefer not to say',use_case:useCase,created_at:new Date().toISOString()});
+  setBtn('saveProfileBtn',false);
+  if(error){showMsg('psMsg','error','❌ '+error.message);return;}
+  profile={id:user.id,email:user.email,first_name:first,last_name:last,full_name:`${first} ${last}`,gender:genderSel.ps||'Prefer not to say',use_case:useCase,created_at:new Date().toISOString()};
+  showPage('app');loadDash();toast('Welcome to Chinux-Bench! 🎉');
+}
+
+/* ── DASHBOARD ── */
+async function loadDash(){
+  const p=profile,u=user;
+  const name=p?.first_name||u?.user_metadata?.full_name?.split(' ')[0]||u?.email?.split('@')[0]||'there';
+  const fullName=p?.full_name||u?.user_metadata?.full_name||name;
+  const email=u?.email||'';
+  const initials=fullName.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()||'CB';
+  const hr=new Date().getHours();
+  const greet=hr<12?'Good morning':'Good evening';
+
+  // Update all avatar/name spots
+  ['sbAvatar','tbAvatar','pavLg'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=initials;});
+  ['sbName'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=fullName;});
+  ['sbEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=email;});
+  document.getElementById('dashGreet').innerHTML=`${greet}, <span style="color:var(--mint)">${name}</span> 👋`;
+  document.getElementById('dashName').textContent=fullName;
+  document.getElementById('dashEmail').textContent=email;
+  document.getElementById('dashGender').textContent=p?.gender||'—';
+  document.getElementById('dashUse').textContent=p?.use_case||'Chinux-Bench user';
+  const joined=p?.created_at?new Date(p.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'Recently';
+  document.getElementById('dashJoined').textContent=`Member since ${joined}`;
+
+  await loadJobs();
+}
+
+async function loadJobs(){
+  const{data}=await sb.from('jobs').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+  allJobs=data||[];
+  document.getElementById('navBadge').textContent=allJobs.length;
+  updateStats(allJobs);
+  renderRecent(allJobs.slice(0,5));
+}
+
+function updateStats(jobs){
+  const cl=jobs.filter(j=>j.type==='clean').length;
+  const an=jobs.filter(j=>j.type!=='clean').length;
+  const rows=jobs.reduce((s,j)=>s+(j.rows_cleaned||0),0);
+  document.getElementById('stJobs').textContent=jobs.length;
+  document.getElementById('stClean').textContent=cl;
+  document.getElementById('stAnal').textContent=an;
+  document.getElementById('stRows').textContent=rows>9999?(rows/1000).toFixed(1)+'K':rows;
+}
+
+/* ── RENDER ROWS ── */
+function rowHtml(r,ext=false){
+  const ti=r.type==='clean'?'🧹':r.type==='analyze'?'🔍':r.type==='ocr'?'✍️':'📄';
+  const tb=r.type==='clean'?'rgba(0,229,200,.12)':r.type==='analyze'?'rgba(139,92,246,.12)':'rgba(245,158,11,.12)';
+  const tl=r.type==='clean'?'Cleaning':r.type==='analyze'?'Analysis':'OCR';
+  const date=r.created_at?new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+  return `<tr>
+    <td><div class="fcell"><div class="fci" style="background:${tb}">${ti}</div><div><div class="fcn">${r.file_name||'Untitled'}</div><div class="fcs">${r.file_size||'—'}</div></div></div></td>
+    <td><span class="pb m" style="font-size:10px;">${tl}</span></td>
+    <td><span class="sbadge ${r.status==='done'?'done':'analyzed'}">${r.status||'done'}</span></td>
+    <td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)">${r.rows_cleaned!=null?r.rows_cleaned.toLocaleString():'—'}</td>
+    ${ext?`<td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)">${(r.dups_removed||0).toLocaleString()}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)">${(r.missing_fixed||0).toLocaleString()}</td>`:''}
+    <td style="font-size:12px;color:var(--muted)">${date}</td>
+    <td><div class="act-row">
+      <button class="ab v" onclick="viewJob('${r.id}')">View</button>
+      ${r.download_url?`<button class="ab d" onclick="dlJob('${r.download_url}','${r.file_name||'file'}')">↓</button>`:''}
+      <button class="ab x" onclick="delJob('${r.id}')">✕</button>
+    </div></td>
+  </tr>`;
+}
+
+function renderRecent(jobs){
+  const b=document.getElementById('recentBody');
+  b.innerHTML=jobs.length?jobs.map(r=>rowHtml(r)):`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🗂️</div><div class="empty-title">No jobs yet</div><div class="empty-sub">Click "Start new job" to run your first job</div></div></td></tr>`;
+}
+
+function renderHistory(jobs){
+  const b=document.getElementById('histBody');
+  b.innerHTML=jobs.length?jobs.map(r=>rowHtml(r,true)):`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🕐</div><div class="empty-title">No history yet</div><div class="empty-sub">Your completed jobs will appear here</div></div></td></tr>`;
+}
+
+function filterHistory(q){renderHistory(allJobs.filter(r=>(r.file_name||'').toLowerCase().includes(q.toLowerCase())));}
+
+/* ── JOB ACTIONS ── */
+async function viewJob(id){
+  const r=allJobs.find(x=>x.id===id);if(!r)return;
+  document.getElementById('rmTitle').textContent=r.file_name||'Job Details';
+  document.getElementById('rmSub').textContent=`${r.type==='clean'?'Data cleaning':'Analysis'} · ${r.created_at?new Date(r.created_at).toLocaleString():''}`;
+  document.getElementById('rmBody').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      ${[['File',r.file_name||'—'],['Type',r.type==='clean'?'Cleaning':'Analysis'],['Status',r.status||'done'],['Rows cleaned',(r.rows_cleaned||0).toLocaleString()],['Dups removed',(r.dups_removed||0).toLocaleString()],['Missing fixed',(r.missing_fixed||0).toLocaleString()],['Date',r.created_at?new Date(r.created_at).toLocaleString():'—'],['File size',r.file_size||'—']].map(([k,v])=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px;">${k}</div><div style="font-weight:600;font-size:13px;">${v}</div></div>`).join('')}
+    </div>
+    ${r.cleaning_log?`<div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:#080d12;border:1px solid var(--border);border-radius:9px;padding:14px;max-height:180px;overflow-y:auto;line-height:1.8;color:#8faac0;">${r.cleaning_log.replace(/\n/g,'<br>')}</div>`:''}
+    ${r.notes?`<div style="margin-top:12px;font-size:13px;color:var(--muted)"><b style="color:var(--text)">Notes:</b> ${r.notes}</div>`:''}
+  `;
+  document.getElementById('recordModal').classList.remove('hidden');
+}
+function dlJob(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
+async function delJob(id){
+  if(!confirm('Delete this job record?'))return;
+  await sb.from('jobs').delete().eq('id',id).eq('user_id',user.id);
+  allJobs=allJobs.filter(r=>r.id!==id);
+  document.getElementById('navBadge').textContent=allJobs.length;
+  updateStats(allJobs);renderRecent(allJobs.slice(0,5));renderHistory(allJobs);
+  toast('Record deleted');
+}
+
+/* ── PROFILE EDIT ── */
+function fillProfileEdit(){
+  const p=profile||{};
+  document.getElementById('peFirst').value=p.first_name||'';
+  document.getElementById('peLast').value=p.last_name||'';
+  document.getElementById('peUse').value=p.use_case||'';
+  genderSel.pe=p.gender||'';
+  document.getElementById('peGenderRow').querySelectorAll('.gopt').forEach(o=>{
+    o.classList.toggle('sel',p.gender&&o.textContent.includes(p.gender.split(' ')[0]));
+  });
+}
+async function saveProfileEdit(){
+  const first=document.getElementById('peFirst').value.trim(),last=document.getElementById('peLast').value.trim(),useCase=document.getElementById('peUse').value;
+  if(!first||!last){showMsg('profileEditMsg','error','❌ Name is required.');return;}
+  setBtn('saveProfileEditBtn',true,'Saving...');
+  const upd={first_name:first,last_name:last,full_name:`${first} ${last}`,gender:genderSel.pe||profile?.gender,use_case:useCase};
+  const{error}=await sb.from('profiles').update(upd).eq('id',user.id);
+  setBtn('saveProfileEditBtn',false);
+  if(error){showMsg('profileEditMsg','error','❌ '+error.message);return;}
+  profile={...profile,...upd};showMsg('profileEditMsg','success','✅ Profile updated!');
+  loadDash();toast('Profile saved ✓');
+}
+
+/* ── DANGER ZONE ── */
+function confirmDelete(){document.getElementById('deleteConfirmInput').value='';document.getElementById('deleteModal').classList.remove('hidden');}
+function confirmClearHistory(){document.getElementById('clearModal').classList.remove('hidden');}
+async function clearHistory(){
+  await sb.from('jobs').delete().eq('user_id',user.id);
+  allJobs=[];document.getElementById('navBadge').textContent=0;
+  updateStats([]);renderRecent([]);renderHistory([]);
+  closeM('clearModal');toast('History cleared');
+}
+async function deleteAccount(){
+  const val=document.getElementById('deleteConfirmInput').value.trim();
+  if(val!=='DELETE'){toast('Type DELETE to confirm','error');return;}
+  await sb.from('jobs').delete().eq('user_id',user.id);
+  await sb.from('profiles').delete().eq('id',user.id);
+  await sb.auth.admin?.deleteUser?.(user.id);
+  await sb.auth.signOut();
+  closeM('deleteModal');toast('Account deleted. Goodbye!','info');
+}
+
+/* ── MODALS ── */
+function closeM(id){document.getElementById(id).classList.add('hidden');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))closeM(e.target.id);});
+
+/* ── TOOL ── */
+function openTool(){window.open('Chinux-Bench.html','_blank');}
+</script>
+</body>
+</html>
